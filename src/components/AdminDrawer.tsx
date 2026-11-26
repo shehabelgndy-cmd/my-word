@@ -127,8 +127,10 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({
           onTokenChange(null);
           return;
         }
-        if (!res.ok) throw new Error('تعذر تحميل بيانات لوحة التحكم.');
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) {
+          throw new Error(data?.error || `تعذر تحميل بيانات لوحة التحكم (${res.status}).`);
+        }
         setMoments(Array.isArray(data.moments) ? data.moments : []);
         setSongs(Array.isArray(data.songs) ? data.songs : []);
         if (data.settings) setSettingsForm(data.settings);
@@ -152,8 +154,10 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({
         const headers: Record<string, string> = {};
         if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
         const res = await fetch('/api/admin/status', { headers });
-        if (!res.ok) throw new Error('تعذر الاتصال بالخادم.');
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) {
+          throw new Error(data?.error || `تعذر الاتصال بالخادم (${res.status}).`);
+        }
         if (cancelled) return;
         setNeedsSetup(Boolean(data.needsSetup));
         if (data.authenticated && adminToken) {
