@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-ar: "Amiri", Georgia, serif;
+  --font-sans-ar: "Tajawal", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf8f5;
+    color: #1f1a17;
+    font-family: var(--font-sans-ar);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #faf8f5;
+    color: #1f1a17;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(157, 92, 99, 0.16);
+    color: #1f1a17;
+  }
+}
+
+.font-poetic {
+  font-family: var(--font-serif-ar);
+}
+
+.font-clean {
+  font-family: var(--font-sans-ar);
+}

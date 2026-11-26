@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "Moment": {
+      "title": "Moment",
+      "description": "A romantic photo or auto-playing video memory displayed framelessly in the gallery with a subtle hidden caption revealed on touch or hover.",
+      "type": "object",
+      "properties": {
+        "mediaUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Cloudinary secure URL or bundled asset path for the photo or video."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"],
+          "description": "Type of media asset."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Heartfelt words revealed smoothly when hovering or touching the media."
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional quiet whisper line shown subtly before full reveal."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["portrait", "landscape", "square"],
+          "description": "Preferred visual proportion for staggered gallery rhythm."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "Display ordering index in the staggered gallery."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this memory is visible on the public gallery."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the memory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "mediaUrl",
+        "mediaType",
+        "caption",
+        "aspectRatio",
+        "orderIndex",
+        "isPublic",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "An audio track uploaded to Cloudinary that plays gently when the site opens.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display title of the song."
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional artist or dedication subtitle."
+        },
+        "audioUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Cloudinary audio URL."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this is the primary song selected to play on open."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this song is available to the public visitor."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "Ordering index in the playlist."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who added the song."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "audioUrl",
+        "isActive",
+        "isPublic",
+        "orderIndex",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public presentation text, fiancée dedication name, and hero copy.",
+      "type": "object",
+      "properties": {
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Main romantic headline."
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Gentle dedication note below the headline."
+        },
+        "fianceeName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Fiancée's name displayed delicately in the header/entrance."
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Subtle creator signature in the footer."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "heroTitle",
+        "heroSubtitle",
+        "fianceeName",
+        "signature",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminCloudinaryConfig": {
+      "title": "AdminCloudinaryConfig",
+      "description": "Private Cloudinary upload configuration accessible only by the authenticated admin.",
+      "type": "object",
+      "properties": {
+        "cloudName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Cloudinary cloud name."
+        },
+        "uploadPreset": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Cloudinary unsigned upload preset name."
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional Cloudinary folder name."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who saved the config."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "cloudName",
+        "uploadPreset",
+        "folder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/moments/{momentId}": {
+      "schema": { "$ref": "#/entities/Moment" },
+      "description": "Publicly readable romantic photos and auto-playing videos; writable only by verified admin."
+    },
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Publicly readable background songs; writable only by verified admin."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public site dedication settings at /siteSettings/public; writable only by verified admin."
+    },
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminCloudinaryConfig" },
+      "description": "Private Cloudinary upload preset & cloud name configuration; readable and writable only by verified admin."
+    }
+  }
+}

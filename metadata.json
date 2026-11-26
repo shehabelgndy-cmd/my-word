@@ -1,0 +1,6 @@
+{
+  "name": "حكايتنا — لحظاتنا معاً",
+  "description": "مساحة دافئة ورقيقة تجمع أجمل صورنا وفيديوهاتنا مع همسات وكلمات خاصة تضيء عند لمسها.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

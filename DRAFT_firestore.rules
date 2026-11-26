@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'shehabelgndy@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidMoment(data) {
+      return data.keys().hasAll([
+          'mediaUrl', 'mediaType', 'caption', 'aspectRatio',
+          'orderIndex', 'isPublic', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'mediaUrl', 'mediaType', 'caption', 'hint', 'aspectRatio',
+          'orderIndex', 'isPublic', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.mediaUrl is string && data.mediaUrl.size() >= 1 && data.mediaUrl.size() <= 1000
+        && data.mediaType is string && data.mediaType in ['image', 'video']
+        && data.caption is string && data.caption.size() <= 1000
+        && (!('hint' in data) || (data.hint is string && data.hint.size() <= 120))
+        && data.aspectRatio is string && data.aspectRatio in ['portrait', 'landscape', 'square']
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.isPublic is bool
+        && data.authorId is string && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSong(data) {
+      return data.keys().hasAll([
+          'title', 'audioUrl', 'isActive', 'isPublic',
+          'orderIndex', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'artist', 'audioUrl', 'isActive', 'isPublic',
+          'orderIndex', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && (!('artist' in data) || (data.artist is string && data.artist.size() <= 120))
+        && data.audioUrl is string && data.audioUrl.size() >= 1 && data.audioUrl.size() <= 1000
+        && data.isActive is bool
+        && data.isPublic is bool
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.authorId is string && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+        ])
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 160
+        && data.heroSubtitle is string && data.heroSubtitle.size() <= 400
+        && data.fianceeName is string && data.fianceeName.size() <= 80
+        && data.signature is string && data.signature.size() <= 80
+        && data.updatedBy is string && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminConfig(data) {
+      return data.keys().hasAll([
+          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
+        ])
+        && data.cloudName is string && data.cloudName.size() <= 120
+        && data.uploadPreset is string && data.uploadPreset.size() <= 120
+        && data.folder is string && data.folder.size() <= 120
+        && data.updatedBy is string && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /moments/{momentId} {
+      allow get: if isValidId(momentId) && (existing().isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true || isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(momentId)
+        && isValidMoment(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(momentId)
+        && isValidMoment(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mediaUrl', 'mediaType', 'caption', 'hint', 'aspectRatio',
+          'orderIndex', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(momentId);
+    }
+
+    match /songs/{songId} {
+      allow get: if isValidId(songId) && (existing().isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true || isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(songId)
+        && isValidSong(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(songId)
+        && isValidSong(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'artist', 'audioUrl', 'isActive', 'isPublic', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(songId);
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /adminConfig/{configId} {
+      allow get: if isAdmin() && isValidId(configId);
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidAdminConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidAdminConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list, create, update, delete: if false;
+    }
+  }
+}
