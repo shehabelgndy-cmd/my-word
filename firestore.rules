@@ -20,28 +20,21 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isSignedIn() {
-      return request.auth != null && request.auth.token.email_verified == true;
-    }
-
-    function isBootstrappedAdmin() {
-      return isSignedIn() && request.auth.token.email == 'shehabelgndy@gmail.com';
-    }
-
-    function isAdmin() {
-      return isBootstrappedAdmin()
-        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    function hasValidTicket(ticketId) {
+      return isValidId(ticketId)
+        && existsAfter(/databases/$(database)/documents/_writeTickets/$(ticketId))
+        && getAfter(/databases/$(database)/documents/_writeTickets/$(ticketId)).data.createdAt == request.time;
     }
 
     // --- Validation Blueprints ---
     function isValidMoment(data) {
       return data.keys().hasAll([
           'mediaUrl', 'mediaType', 'caption', 'aspectRatio',
-          'orderIndex', 'isPublic', 'authorId', 'createdAt', 'updatedAt'
+          'orderIndex', 'isPublic', 'isDeleted', 'ticketId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'mediaUrl', 'mediaType', 'caption', 'hint', 'aspectRatio',
-          'orderIndex', 'isPublic', 'authorId', 'createdAt', 'updatedAt'
+          'orderIndex', 'isPublic', 'isDeleted', 'ticketId', 'createdAt', 'updatedAt'
         ])
         && data.mediaUrl is string && data.mediaUrl.size() >= 1 && data.mediaUrl.size() <= 1000
         && data.mediaType is string && data.mediaType in ['image', 'video']
@@ -50,145 +43,213 @@ service cloud.firestore {
         && data.aspectRatio is string && data.aspectRatio in ['portrait', 'landscape', 'square']
         && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
         && data.isPublic is bool
-        && data.authorId is string && isValidId(data.authorId)
+        && data.isDeleted is bool
+        && isValidId(data.ticketId)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
     function isValidSong(data) {
       return data.keys().hasAll([
-          'title', 'audioUrl', 'isActive', 'isPublic',
-          'orderIndex', 'authorId', 'createdAt', 'updatedAt'
+          'title', 'audioUrl', 'isActive', 'isPublic', 'isDeleted',
+          'orderIndex', 'ticketId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'title', 'artist', 'audioUrl', 'isActive', 'isPublic',
-          'orderIndex', 'authorId', 'createdAt', 'updatedAt'
+          'title', 'artist', 'audioUrl', 'isActive', 'isPublic', 'isDeleted',
+          'orderIndex', 'ticketId', 'createdAt', 'updatedAt'
         ])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && (!('artist' in data) || (data.artist is string && data.artist.size() <= 120))
         && data.audioUrl is string && data.audioUrl.size() >= 1 && data.audioUrl.size() <= 1000
         && data.isActive is bool
         && data.isPublic is bool
+        && data.isDeleted is bool
         && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
-        && data.authorId is string && isValidId(data.authorId)
+        && isValidId(data.ticketId)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
     function isValidSiteSettings(data) {
       return data.keys().hasAll([
-          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'ticketId', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'ticketId', 'updatedAt'
         ])
         && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 160
         && data.heroSubtitle is string && data.heroSubtitle.size() <= 400
         && data.fianceeName is string && data.fianceeName.size() <= 80
         && data.signature is string && data.signature.size() <= 80
-        && data.updatedBy is string && isValidId(data.updatedBy)
+        && isValidId(data.ticketId)
         && data.updatedAt is timestamp;
     }
 
     function isValidAdminConfig(data) {
-      return data.keys().hasAll([
-          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
-        ])
-        && data.cloudName is string && data.cloudName.size() <= 120
-        && data.uploadPreset is string && data.uploadPreset.size() <= 120
-        && data.folder is string && data.folder.size() <= 120
-        && data.updatedBy is string && isValidId(data.updatedBy)
+      return data.keys().hasAll(['encryptedPayload', 'ticketId', 'updatedAt'])
+        && data.keys().hasOnly(['encryptedPayload', 'ticketId', 'updatedAt'])
+        && data.encryptedPayload is string
+        && data.encryptedPayload.size() >= 1
+        && data.encryptedPayload.size() <= 4000
+        && isValidId(data.ticketId)
         && data.updatedAt is timestamp;
     }
 
-    // --- Collection Rules ---
+    function isValidAdminVerifier(data) {
+      return data.keys().hasAll(['authSalt', 'authHash', 'createdAt'])
+        && data.keys().hasOnly(['authSalt', 'authHash', 'ticketId', 'createdAt'])
+        && data.authSalt is string && data.authSalt.size() >= 16 && data.authSalt.size() <= 128
+        && data.authHash is string && data.authHash.size() >= 64 && data.authHash.size() <= 256
+        && (!('ticketId' in data) || isValidId(data.ticketId))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminSession(data) {
+      return data.keys().hasAll(['encryptedSecrets', 'expiresAt', 'ticketId', 'createdAt'])
+        && data.keys().hasOnly(['encryptedSecrets', 'expiresAt', 'ticketId', 'createdAt'])
+        && data.encryptedSecrets is string
+        && data.encryptedSecrets.size() >= 1
+        && data.encryptedSecrets.size() <= 2000
+        && data.expiresAt is number
+        && isValidId(data.ticketId)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Private Write Proof & Atomic Tickets ---
+    match /privateConfig/{configId} {
+      allow get, list, delete: if false;
+      allow create: if isValidId(configId)
+        && configId == 'proof'
+        && !exists(/databases/$(database)/documents/privateConfig/proof)
+        && incoming().keys().hasAll(['proofHash', 'createdAt'])
+        && incoming().keys().hasOnly(['proofHash', 'createdAt'])
+        && incoming().proofHash is string
+        && incoming().proofHash.size() == 64
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(configId)
+        && configId == 'proof'
+        && incoming().keys().hasAll(['proofHash', 'ticketId', 'createdAt'])
+        && incoming().keys().hasOnly(['proofHash', 'ticketId', 'createdAt'])
+        && incoming().proofHash is string
+        && incoming().proofHash.size() == 64
+        && incoming().createdAt == existing().createdAt
+        && hasValidTicket(incoming().ticketId);
+    }
+
+    match /_writeTickets/{ticketId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(ticketId)
+        && incoming().keys().hasAll(['proof', 'createdAt'])
+        && incoming().keys().hasOnly(['proof', 'createdAt'])
+        && incoming().proof is string
+        && incoming().proof.size() >= 32
+        && incoming().proof.size() <= 128
+        && incoming().createdAt == request.time
+        && hashing.sha256(incoming().proof).toHexString().lower()
+           == get(/databases/$(database)/documents/privateConfig/proof).data.proofHash;
+    }
+
+    match /adminAuth/{authId} {
+      allow get: if isValidId(authId) && authId == 'verifier';
+      allow list, delete: if false;
+      allow create: if isValidId(authId)
+        && authId == 'verifier'
+        && !exists(/databases/$(database)/documents/adminAuth/verifier)
+        && isValidAdminVerifier(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(authId)
+        && authId == 'verifier'
+        && isValidAdminVerifier(incoming())
+        && 'ticketId' in incoming()
+        && hasValidTicket(incoming().ticketId)
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    match /adminSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && sessionId.size() == 64;
+      allow list, update, delete: if false;
+      allow create: if isValidId(sessionId)
+        && sessionId.size() == 64
+        && isValidAdminSession(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().createdAt == request.time;
+    }
+
+    // --- Application Collections ---
     match /moments/{momentId} {
-      allow get: if isValidId(momentId) && ((resource != null && existing().isPublic == true) || isAdmin());
-      allow list: if resource.data.isPublic == true || isBootstrappedAdmin();
-      allow create: if isAdmin()
-        && isValidId(momentId)
+      allow get: if isValidId(momentId) && resource != null && existing().isPublic == true && existing().isDeleted == false;
+      allow list: if resource.data.isPublic == true && resource.data.isDeleted == false;
+      allow create: if isValidId(momentId)
         && isValidMoment(incoming())
-        && incoming().authorId == request.auth.uid
+        && hasValidTicket(incoming().ticketId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isAdmin()
-        && isValidId(momentId)
+      allow update: if isValidId(momentId)
         && isValidMoment(incoming())
-        && incoming().authorId == existing().authorId
+        && hasValidTicket(incoming().ticketId)
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'mediaUrl', 'mediaType', 'caption', 'hint', 'aspectRatio',
-          'orderIndex', 'isPublic', 'updatedAt'
-        ]);
-      allow delete: if isAdmin() && isValidId(momentId);
-    }
-
-    match /songs/{songId} {
-      allow get: if isValidId(songId) && ((resource != null && existing().isPublic == true) || isAdmin());
-      allow list: if resource.data.isPublic == true || isBootstrappedAdmin();
-      allow create: if isAdmin()
-        && isValidId(songId)
-        && isValidSong(incoming())
-        && incoming().authorId == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
-      allow update: if isAdmin()
-        && isValidId(songId)
-        && isValidSong(incoming())
-        && incoming().authorId == existing().authorId
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'artist', 'audioUrl', 'isActive', 'isPublic', 'orderIndex', 'updatedAt'
-        ]);
-      allow delete: if isAdmin() && isValidId(songId);
-    }
-
-    match /siteSettings/{settingId} {
-      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
-      allow list: if isBootstrappedAdmin();
-      allow create: if isAdmin()
-        && isValidId(settingId)
-        && isValidSiteSettings(incoming())
-        && incoming().updatedBy == request.auth.uid
-        && incoming().updatedAt == request.time;
-      allow update: if isAdmin()
-        && isValidId(settingId)
-        && isValidSiteSettings(incoming())
-        && incoming().updatedBy == request.auth.uid
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'updatedBy', 'updatedAt'
+          'orderIndex', 'isPublic', 'isDeleted', 'ticketId', 'updatedAt'
         ]);
       allow delete: if false;
     }
 
-    match /adminConfig/{configId} {
-      allow get: if isAdmin() && isValidId(configId);
-      allow list: if isBootstrappedAdmin();
-      allow create: if isAdmin()
-        && isValidId(configId)
-        && isValidAdminConfig(incoming())
-        && incoming().updatedBy == request.auth.uid
+    match /songs/{songId} {
+      allow get: if isValidId(songId) && resource != null && existing().isPublic == true && existing().isDeleted == false;
+      allow list: if resource.data.isPublic == true && resource.data.isDeleted == false;
+      allow create: if isValidId(songId)
+        && isValidSong(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isAdmin()
-        && isValidId(configId)
-        && isValidAdminConfig(incoming())
-        && incoming().updatedBy == request.auth.uid
+      allow update: if isValidId(songId)
+        && isValidSong(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'cloudName', 'uploadPreset', 'folder', 'updatedBy', 'updatedAt'
+          'title', 'artist', 'audioUrl', 'isActive', 'isPublic', 'isDeleted',
+          'orderIndex', 'ticketId', 'updatedAt'
         ]);
-      allow delete: if isAdmin() && isValidId(configId);
+      allow delete: if false;
     }
 
-    match /admins/{adminId} {
-      allow get: if isAdmin() && isValidId(adminId);
-      allow list, create, update, delete: if false;
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'public';
+      allow list, delete: if false;
+      allow create: if isValidId(settingId)
+        && settingId == 'public'
+        && isValidSiteSettings(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && settingId == 'public'
+        && isValidSiteSettings(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTitle', 'heroSubtitle', 'fianceeName', 'signature', 'ticketId', 'updatedAt'
+        ]);
+    }
+
+    match /adminConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'cloudinary';
+      allow list, delete: if false;
+      allow create: if isValidId(configId)
+        && configId == 'cloudinary'
+        && isValidAdminConfig(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(configId)
+        && configId == 'cloudinary'
+        && isValidAdminConfig(incoming())
+        && hasValidTicket(incoming().ticketId)
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'encryptedPayload', 'ticketId', 'updatedAt'
+        ]);
     }
   }
 }

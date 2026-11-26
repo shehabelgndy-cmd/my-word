@@ -2,251 +2,143 @@
   "entities": {
     "Moment": {
       "title": "Moment",
-      "description": "A romantic photo or auto-playing video memory displayed framelessly in the gallery with a subtle hidden caption revealed on touch or hover.",
+      "description": "A romantic photo or auto-playing video memory displayed framelessly in the gallery.",
       "type": "object",
       "properties": {
-        "mediaUrl": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1000,
-          "description": "Cloudinary secure URL or bundled asset path for the photo or video."
-        },
-        "mediaType": {
-          "type": "string",
-          "enum": ["image", "video"],
-          "description": "Type of media asset."
-        },
-        "caption": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 1000,
-          "description": "Heartfelt words revealed smoothly when hovering or touching the media."
-        },
-        "hint": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120,
-          "description": "Optional quiet whisper line shown subtly before full reveal."
-        },
-        "aspectRatio": {
-          "type": "string",
-          "enum": ["portrait", "landscape", "square"],
-          "description": "Preferred visual proportion for staggered gallery rhythm."
-        },
-        "orderIndex": {
-          "type": "number",
-          "description": "Display ordering index in the staggered gallery."
-        },
-        "isPublic": {
-          "type": "boolean",
-          "description": "Whether this memory is visible on the public gallery."
-        },
-        "authorId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID of the admin who created the memory."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "hint": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "aspectRatio": { "type": "string", "enum": ["portrait", "landscape", "square"] },
+        "orderIndex": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "mediaUrl",
-        "mediaType",
-        "caption",
-        "aspectRatio",
-        "orderIndex",
-        "isPublic",
-        "authorId",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["mediaUrl", "mediaType", "caption", "aspectRatio", "orderIndex", "isPublic", "isDeleted", "ticketId", "createdAt", "updatedAt"]
     },
     "Song": {
       "title": "Song",
-      "description": "An audio track uploaded to Cloudinary that plays gently when the site opens.",
+      "description": "An audio track uploaded to Cloudinary that plays in the background.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160,
-          "description": "Display title of the song."
-        },
-        "artist": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120,
-          "description": "Optional artist or dedication subtitle."
-        },
-        "audioUrl": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1000,
-          "description": "Cloudinary audio URL."
-        },
-        "isActive": {
-          "type": "boolean",
-          "description": "Whether this is the primary song selected to play on open."
-        },
-        "isPublic": {
-          "type": "boolean",
-          "description": "Whether this song is available to the public visitor."
-        },
-        "orderIndex": {
-          "type": "number",
-          "description": "Ordering index in the playlist."
-        },
-        "authorId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID of the admin who added the song."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "artist": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "audioUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "isActive": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "orderIndex": { "type": "number" },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "title",
-        "audioUrl",
-        "isActive",
-        "isPublic",
-        "orderIndex",
-        "authorId",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["title", "audioUrl", "isActive", "isPublic", "isDeleted", "orderIndex", "ticketId", "createdAt", "updatedAt"]
     },
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Public presentation text, fiancée dedication name, and hero copy.",
+      "description": "Public dedication text and hero copy.",
       "type": "object",
       "properties": {
-        "heroTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160,
-          "description": "Main romantic headline."
-        },
-        "heroSubtitle": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 400,
-          "description": "Gentle dedication note below the headline."
-        },
-        "fianceeName": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 80,
-          "description": "Fiancée's name displayed delicately in the header/entrance."
-        },
-        "signature": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 80,
-          "description": "Subtle creator signature in the footer."
-        },
-        "updatedBy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID of the admin who last updated settings."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "fianceeName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "signature": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "heroTitle",
-        "heroSubtitle",
-        "fianceeName",
-        "signature",
-        "updatedBy",
-        "updatedAt"
-      ]
+      "required": ["heroTitle", "heroSubtitle", "fianceeName", "signature", "ticketId", "updatedAt"]
     },
     "AdminCloudinaryConfig": {
       "title": "AdminCloudinaryConfig",
-      "description": "Private Cloudinary upload configuration accessible only by the authenticated admin.",
+      "description": "AES-256-GCM encrypted Cloudinary upload settings.",
       "type": "object",
       "properties": {
-        "cloudName": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120,
-          "description": "Cloudinary cloud name."
-        },
-        "uploadPreset": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120,
-          "description": "Cloudinary unsigned upload preset name."
-        },
-        "folder": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120,
-          "description": "Optional Cloudinary folder name."
-        },
-        "updatedBy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID of the admin who saved the config."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
+        "encryptedPayload": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "cloudName",
-        "uploadPreset",
-        "folder",
-        "updatedBy",
-        "updatedAt"
-      ]
+      "required": ["encryptedPayload", "ticketId", "updatedAt"]
+    },
+    "AdminVerifier": {
+      "title": "AdminVerifier",
+      "description": "Salted scrypt password verifier.",
+      "type": "object",
+      "properties": {
+        "authSalt": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "authHash": { "type": "string", "minLength": 64, "maxLength": 256 },
+        "ticketId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authSalt", "authHash", "createdAt"]
+    },
+    "PrivateProof": {
+      "title": "PrivateProof",
+      "description": "Non-readable SHA-256 hash of admin write proof.",
+      "type": "object",
+      "properties": {
+        "proofHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["proofHash", "createdAt"]
+    },
+    "WriteTicket": {
+      "title": "WriteTicket",
+      "description": "Write-only atomic batch authorization ticket.",
+      "type": "object",
+      "properties": {
+        "proof": { "type": "string", "minLength": 32, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["proof", "createdAt"]
+    },
+    "AdminSession": {
+      "title": "AdminSession",
+      "description": "Encrypted session secrets keyed by SHA-256 of session token.",
+      "type": "object",
+      "properties": {
+        "encryptedSecrets": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "expiresAt": { "type": "number" },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["encryptedSecrets", "expiresAt", "ticketId", "createdAt"]
     }
   },
   "firestore": {
     "/moments/{momentId}": {
       "schema": { "$ref": "#/entities/Moment" },
-      "description": "Publicly readable romantic photos and auto-playing videos; writable only by verified admin."
+      "description": "Public gallery moments; writes require an atomic _writeTickets proof."
     },
     "/songs/{songId}": {
       "schema": { "$ref": "#/entities/Song" },
-      "description": "Publicly readable background songs; writable only by verified admin."
+      "description": "Public background songs; writes require an atomic _writeTickets proof."
     },
     "/siteSettings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
-      "description": "Public site dedication settings at /siteSettings/public; writable only by verified admin."
+      "description": "Public site settings at /siteSettings/public; writes require an atomic _writeTickets proof."
     },
     "/adminConfig/{configId}": {
       "schema": { "$ref": "#/entities/AdminCloudinaryConfig" },
-      "description": "Private Cloudinary upload preset & cloud name configuration; readable and writable only by verified admin."
+      "description": "Encrypted Cloudinary configuration at /adminConfig/cloudinary."
+    },
+    "/adminAuth/{authId}": {
+      "schema": { "$ref": "#/entities/AdminVerifier" },
+      "description": "Scrypt password verifier at /adminAuth/verifier."
+    },
+    "/privateConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PrivateProof" },
+      "description": "Non-readable write-proof hash at /privateConfig/proof."
+    },
+    "/_writeTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/WriteTicket" },
+      "description": "Write-only atomic batch authorization tickets."
+    },
+    "/adminSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AdminSession" },
+      "description": "Encrypted admin session state keyed by SHA-256 of Bearer token."
     }
   }
 }

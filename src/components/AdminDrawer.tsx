@@ -345,23 +345,6 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({
     }
   };
 
-  const handleToggleMomentVisibility = async (item: MomentItem) => {
-    if (!adminToken) return;
-    try {
-      const res = await fetch(`/api/admin/moments/${encodeURIComponent(item.id)}`, {
-        method: 'PUT',
-        headers: authHeaders(adminToken),
-        body: JSON.stringify({ isPublic: !item.isPublic }),
-      });
-      if (res.ok) {
-        await loadAdminState(adminToken);
-        onDataChanged();
-      }
-    } catch {
-      showToast('error', 'تعذر تغيير حالة العرض.');
-    }
-  };
-
   const handleDeleteMoment = async (item: MomentItem) => {
     if (!adminToken) return;
     try {
@@ -1008,18 +991,6 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({
                                 className="p-1.5 text-[#6E655F] hover:text-[#1F1A17] cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleMomentVisibility(item)}
-                                aria-label={item.isPublic ? 'إخفاء' : 'إظهار'}
-                                className="p-1.5 text-[#6E655F] hover:text-[#1F1A17] cursor-pointer"
-                              >
-                                {item.isPublic ? (
-                                  <Eye className="w-3.5 h-3.5" />
-                                ) : (
-                                  <EyeOff className="w-3.5 h-3.5" />
-                                )}
                               </button>
                               <button
                                 type="button"
