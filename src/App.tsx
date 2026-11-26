@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, Music } from 'lucide-react';
-import { DEFAULT_SITE_SETTINGS } from './data/defaultMoments';
+import { DEFAULT_SITE_SETTINGS } from './constants';
 import type { MomentItem, SiteSettings, SongItem } from './types';
 import { GalleryCard } from './components/GalleryCard';
 import { AudioPlayerBar } from './components/AudioPlayerBar';
